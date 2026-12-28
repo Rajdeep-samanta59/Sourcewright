@@ -1,0 +1,43 @@
+# ── API Keys / Secrets ──────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+.pytest_cache/
+
+# ── IDE / Editor ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── AI Tooling ──────────────────────────────────────────────────────────────
+.aider*
+.copilot*
+
+# ── Logs / Data ─────────────────────────────────────────────────────────────
+*.log
+*.data
+data/rag/
+
+# Local project planning and AI assistance files
+AGENT.md
+AGENTS.md
+CONTEXT.md
+PROJECT_WALKTHROUGH.md
+AGENT_RULES.md
+/docs/
+/files/workflow/

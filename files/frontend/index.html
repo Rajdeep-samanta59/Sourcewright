@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Workspace · Sourcewright</title>
+  <script src="js/theme.js"></script>
+  <link rel="icon" type="image/png" href="assets/brand/sourcewright-mark.png">
+  <link rel="preload" href="assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/analytics.css">
+  <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/knowledge.css?v=20261226-2">
+  <script type="module" src="js/app.js?v=20261226-2"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="bar">
+      <a class="brand" href="#workspace" aria-label="Sourcewright workspace">
+        <img src="assets/brand/sourcewright-mark.png" width="36" height="32" alt="">Sourcewright
+      </a>
+      <nav aria-label="Main">
+        <a id="workspaceLink" href="#workspace" aria-current="page"><i data-icon="grid"></i>Workspace</a>
+        <a id="knowledgeLink" href="#knowledge"><i data-icon="cost"></i>Knowledge Base</a>
+        <a id="analyticsLink" href="#analytics"><i data-icon="chart"></i>Analytics</a>
+        <a id="savedLink" href="#saved"><i data-icon="history"></i>Saved runs</a>
+      </nav>
+      <button id="health" type="button" title="Check API connectivity" aria-label="Check API connectivity">
+        <span></span><span id="healthLabel">Checking API</span>
+      </button>
+      <button type="button" id="theme" class="tool" aria-label="Switch to light mode" title="Switch to light mode"><i data-icon="sun"></i></button>
+      <button class="outline" id="newRun" type="button" hidden><i data-icon="plus"></i>New run</button>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to run the agents and view results.</noscript>
+  <main id="main" tabindex="-1">
+    <div id="workspace" data-phase="idle">
+      <form id="composer" novalidate>
+        <p class="eyebrow intro">New run</p>
+        <div class="question-line">
+          <h1><label for="query"><span class="intro">What should the agents <span class="accent">investigate?</span></span><span class="session">Question</span></label></h1>
+          <button class="session subtle" type="button" data-info="session"><i data-icon="info"></i>Saved automatically</button>
+        </div>
+        <div class="input-box">
+          <textarea rows="1" id="query" aria-describedby="help validation" required
+            placeholder="Enter a question or describe a task…"></textarea>
+          <div class="controls">
+            <p class="hint intro" id="help"><i data-icon="info"></i>Runs and completed stages are saved in PostgreSQL.</p>
+            <kbd class="intro" id="shortcut">Ctrl + Enter</kbd>
+            <button class="primary" type="submit" id="submit"><i data-icon="run"></i>Run task</button>
+          </div>
+        </div>
+        <details class="run-options" id="runOptions"><summary>Run settings</summary>
+          <fieldset id="settingsFields">
+            <label class="check-field"><input id="ragEnabled" type="checkbox" checked> Use knowledge base (RAG)</label>
+            <label>Collection<input id="runCollection" list="collectionNames" placeholder="Default collection" maxlength="128"></label>
+            <label>Critic threshold<input id="runThreshold" type="number" min="1" max="10" value="6" required></label>
+            <label>Max research retries<input id="runRetries" type="number" min="0" max="3" value="2" required></label>
+          </fieldset>
+          <p class="hint" id="modelLabel"></p>
+        </details>
+        <p role="alert" id="validation"></p>
+        <div class="examples intro">
+          <span>Try an example</span>
+          <button type="button" data-prompt="How does a vector database find similar documents?">Explain vector search<i data-icon="upRight"></i></button>
+          <button type="button" data-prompt="Compare RAG and fine-tuning for an internal knowledge assistant. When should I use each?">Compare RAG and fine-tuning<i data-icon="upRight"></i></button>
+          <button type="button" data-prompt="Plan a PostgreSQL database migration with minimal downtime. Include validation and rollback steps.">Plan a database migration<i data-icon="upRight"></i></button>
+        </div>
+      </form>
+      <div class="notice" id="notice" hidden><i data-icon="info"></i><span></span></div>
+      <p id="previousQuestion" class="hint" hidden></p>
+      <section id="pipeline" class="panel" aria-labelledby="pipelineTitle">
+        <div class="pipeline-head">
+          <h2 id="pipelineTitle">How the pipeline works</h2>
+          <span id="phase" class="status" hidden></span>
+          <span class="elapsed" id="timer"></span>
+          <div class="switch" role="group" aria-label="Pipeline view">
+            <button id="map" type="button" aria-pressed="true"><i data-icon="graph"></i>Map</button>
+            <button id="list" type="button" aria-pressed="false"><i data-icon="list"></i>List</button>
+          </div>
+          <button type="button" class="timeline-toggle" id="expand" aria-expanded="true" aria-controls="stages" hidden>Timeline<i data-icon="chevdown"></i></button>
+          <button type="button" class="tool" id="graphFocus" aria-label="Open fullscreen pipeline" title="Fullscreen pipeline"><i data-icon="expand"></i></button>
+        </div>
+        <p class="intro" id="guide">The Critic and Cost Monitor work in parallel. The Router can send a question back for more research.</p>
+        <div id="stages"></div>
+      </section>
+      <div id="stopControls" hidden>
+        <button id="stop" type="button" class="outline">Stop viewing</button>
+        <span>Completed stages are saved. An unfinished run is marked interrupted.</span>
+      </div>
+      <div id="results" hidden>
+        <section id="output" class="panel output" aria-label="Run output">
+          <div class="panel-head">
+            <div class="views" role="group" aria-label="Output view">
+              <button id="answerView" aria-controls="answer" aria-pressed="false"><i data-icon="answer"></i><span>Answer</span></button>
+              <button id="activityView" aria-controls="activity" aria-pressed="true"><i data-icon="wave"></i>Activity<span id="count">0</span></button>
+            </div>
+            <div class="output-tools">
+              <button id="split" class="tool" aria-label="Show answer and activity together" aria-pressed="false" title="Answer and activity together" hidden><i data-icon="split"></i></button>
+              <button id="copy" class="tool" aria-label="Copy answer as plain text" title="Copy plain text" hidden><i data-icon="copy"></i><span class="sr">Copy</span></button>
+              <button id="readFocus" class="tool" aria-label="Open fullscreen answer" title="Fullscreen answer" hidden><i data-icon="expand"></i></button>
+            </div>
+          </div>
+          <p id="copyHint" class="hint" hidden></p>
+          <article id="answer" class="prose" aria-label="Final answer" hidden></article>
+          <div id="activity">
+            <p id="waiting" class="hint">Waiting for the first result…</p>
+            <ol id="events"></ol>
+          </div>
+        </section>
+        <section class="panel metrics" aria-labelledby="metricsTitle">
+          <div class="panel-head"><h2 id="metricsTitle">Run details</h2><i data-icon="details"></i></div>
+          <dl>
+            <div><dt>Elapsed time</dt><dd id="duration">—</dd></div>
+            <div><dt>Tokens</dt><dd id="tokens">—</dd></div>
+            <div><dt><button class="subtle" data-info="cost">Cost estimate<i data-icon="info"></i></button></dt><dd id="cost">—</dd><small id="costLabel">Estimate</small></div>
+            <div><dt><button class="subtle" data-info="risk">Critic risk<i data-icon="info"></i></button></dt><dd id="risk">—</dd><div id="scale" aria-hidden="true"></div></div>
+          </dl>
+        </section>
+      </div>
+      <dialog id="viewer" aria-labelledby="viewerTitle">
+        <div class="viewer-bar">
+          <h2 id="viewerTitle"></h2>
+          <button id="exitViewer" class="outline" type="button" autofocus><i data-icon="close"></i>Exit fullscreen</button>
+        </div>
+      </dialog>
+    </div>
+    <section id="knowledge" aria-labelledby="knowledgeTitle" hidden>
+      <div class="data-head">
+        <div><h1 id="knowledgeTitle">Knowledge Base</h1><p class="hint">Add material for the Researcher and test retrieval before running the agents.</p></div>
+        <button class="outline" id="kbRefresh" type="button"><i data-icon="repeat"></i>Refresh collections</button>
+      </div>
+      <datalist id="collectionNames"></datalist>
+      <div class="kb-grid">
+        <section class="panel kb-card">
+          <h2>Add knowledge</h2>
+          <form id="ingestForm">
+            <div class="data-scope" role="group" aria-label="Ingestion method">
+              <button type="button" id="kbTextMode" aria-pressed="true">Text</button>
+              <button type="button" id="kbUrlMode" aria-pressed="false">URL</button>
+              <button type="button" id="kbFileMode" aria-pressed="false">File</button>
+            </div>
+            <fieldset id="ingestFields">
+              <div id="kbTextFields">
+                <label>Text<textarea id="kbText" rows="6" placeholder="Paste a policy, notes or other reference material" maxlength="100000"></textarea></label>
+                <label>Source name<input id="kbSource" placeholder="e.g. company_policy"></label>
+              </div>
+              <label id="kbUrlFields" hidden>Website URL<input id="kbUrl" type="url" placeholder="https://example.com/article"></label>
+              <label id="kbFileFields" hidden>Document<input id="kbFile" type="file" accept=".pdf,.docx,.txt,.md"><small>PDF with readable text, DOCX, TXT or Markdown. Maximum 5 MB.</small></label>
+              <label>Collection<input id="kbCollection" list="collectionNames" maxlength="128" placeholder="Default collection"></label>
+            </fieldset>
+            <button class="primary" id="ingestSubmit" type="submit"><i data-icon="plus"></i>Ingest</button>
+            <p class="kb-feedback" id="ingestFeedback" role="status"></p>
+          </form>
+        </section>
+        <section class="panel kb-card">
+          <h2>Collections</h2>
+          <p class="hint" id="kbDefault"></p>
+          <div id="kbCollections" aria-live="polite"><p class="hint">Loading collections…</p></div>
+          <p class="kb-feedback" id="collectionFeedback" role="status"></p>
+        </section>
+        <section class="panel kb-card kb-wide">
+          <h2>Test retrieval</h2>
+          <form id="kbSearchForm" class="kb-search">
+            <label>Search query<input id="kbQuery" required placeholder="e.g. RajTech leave policy"></label>
+            <label>Collection<input id="kbSearchCollection" list="collectionNames" maxlength="128" placeholder="Default collection"></label>
+            <label>Top results<input type="number" id="kbTopK" min="1" max="20" value="5" required></label>
+            <button class="primary" id="kbSearchSubmit" type="submit"><i data-icon="search"></i>Search</button>
+          </form>
+          <p class="kb-feedback" id="searchFeedback" role="status"></p>
+          <div id="kbResults"></div>
+        </section>
+        <section class="panel kb-card kb-wide">
+          <div class="data-head"><h2>Portfolio evaluation demo</h2><button class="outline" id="demoLoad" type="button">Load demo data</button></div>
+          <p class="hint">Load fictional RajTech policies into portfolio_demo, then try a question with RAG on and off. Compare answers, citations and saved metrics.</p>
+          <p class="kb-feedback" id="demoFeedback" role="status"></p>
+          <div id="demoCases" class="demo-cases"></div>
+        </section>
+      </div>
+    </section>
+    <section id="analytics" aria-labelledby="analyticsTitle" hidden>
+      <div class="data-head">
+        <div><p class="eyebrow">Performance</p><h1 id="analyticsTitle">Run analytics</h1></div>
+        <div class="data-scope" role="group" aria-label="Analytics source">
+          <button id="liveStats" aria-pressed="true">This tab</button>
+          <button id="savedStats" aria-pressed="false">Saved runs</button>
+        </div>
+      </div>
+      <p class="hint" id="scopeNote"></p>
+      <div id="charts" aria-live="off"></div>
+    </section>
+    <section id="saved" aria-labelledby="savedTitle" hidden>
+      <p class="eyebrow">History</p>
+      <h1 id="savedTitle">Saved runs</h1>
+      <p class="hint">Runs saved by the server appear here. Live runs and their sources appear here automatically.</p>
+      <dl id="stats" class="panel"></dl>
+      <div class="filters">
+        <label for="filter">Status</label>
+        <select id="filter">
+          <option value="">All statuses</option>
+          <option value="success">Successful</option>
+          <option value="running">Running</option>
+          <option value="error">Failed</option>
+          <option value="interrupted">Interrupted</option>
+        </select>
+        <button id="refresh" class="outline"><i data-icon="repeat"></i>Refresh</button>
+      </div>
+      <div id="records" class="panel"></div>
+      <div class="pager">
+        <button class="outline" id="prev"><i data-icon="left"></i>Previous</button>
+        <span id="page"></span>
+        <button class="outline" id="next">Next<i data-icon="arrow"></i></button>
+      </div>
+    </section>
+    <p id="announcement" class="sr" role="status" aria-atomic="true"></p>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <div class="panel-head"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="Close details" autofocus><i data-icon="close"></i></button></div>
+    <div id="detail"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,85 @@
+#analytics { padding-top: clamp(2rem, 6vh, 4rem); }
+.data-head, .data-scope, .key { display: flex; align-items: center; flex-wrap: wrap; }
+.data-head { justify-content: space-between; gap: 1rem; }
+.data-head h1 { margin-top: 0.75rem; }
+.data-scope {
+  gap: 0.25rem; border-radius: 0.875rem; padding: 0.25rem;
+  border: 1px solid var(--border); background: var(--canvas);
+}
+.data-scope button { color: var(--secondary); padding-inline: 1rem; font-size: 0.875rem; }
+.data-scope button[aria-pressed=true], .tool[aria-pressed=true] {
+  background: var(--green-bg); color: var(--green); box-shadow: var(--inset);
+}
+#scopeNote { display: block; margin-top: 1rem; max-width: 76ch; }
+#charts {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(23rem, 1fr);
+  gap: 1.375rem; margin-top: 2rem;
+}
+#charts > :only-child, .summary, .analysis-detail { grid-column: 1 / -1; }
+#charts > :only-child { padding-block: 3.75rem; text-align: center; }
+#charts > .primary, #charts .primary { margin-top: 1.5rem; }
+.chart-card { padding: clamp(1.125rem, 2vw, 1.75rem); min-width: 0; }
+.chart-card h2 { font-size: 1.125rem; }
+.chart-note { margin-top: 0.5rem; font: 400 0.875rem/1.5 Inter, sans-serif; color: var(--muted); }
+.summary, .breakdown {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem;
+}
+.summary dd:not(.chart-note) { font-size: clamp(1.5rem, 2.3vw, 2.125rem); }
+.summary > div + div { border-left: 1px solid var(--border); padding-left: 1.5rem; }
+.summary > div:nth-child(2) dd:not(.chart-note) { color: var(--green); }
+.chart-card .data-scope { margin-block: 1.25rem; width: fit-content; }
+.chart-card .data-scope button { padding-inline: 0.825rem; }
+.breakdown { margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.breakdown dd { font-size: 1.125rem; }
+.latency-row {
+  margin-top: 1.125rem; display: grid; grid-template-columns: 6.5rem minmax(0,1fr) 5.5rem;
+  gap: 0.5rem; align-items: center; font-size: 0.875rem; color: var(--secondary);
+}
+.latency-row strong { text-align: right; font: 500 0.8125rem var(--mono); color: var(--text); }
+.track { overflow: hidden; border-radius: 1rem; background: var(--border); }
+.track div { background: var(--agent, var(--green)); height: 0.5rem; border-radius: inherit; transform-origin: left; }
+.trend-summary { color: var(--secondary); font-size: 0.875rem; margin-bottom: 0.875rem; }
+.trend {
+  position: relative;
+  display: flex; gap: 0.25rem; overflow-x: auto; padding: 0.25rem 0.25rem 0.5rem;
+  background: repeating-linear-gradient(0deg, var(--border) 0 1px, transparent 1px 25%) 0 0.25rem / 100% 9rem no-repeat;
+}
+.trend button {
+  display: flex; flex-direction: column; flex: 1 0 2.75rem; min-width: 0;
+  border: 1px solid transparent; padding-bottom: 0.25rem;
+}
+.trend button:hover, .trend [aria-pressed=true] {
+  border-color: var(--border-strong); background: color-mix(in srgb, var(--green) 6%, transparent);
+}
+.trend button:focus-visible { outline-offset: -2px; }
+.trend small, .key { font-size: 0.8125rem; font-family: var(--mono); }
+.bar-track { height: 9rem; display: flex; flex-direction: column; justify-content: end; width: min(2.25rem, 63%); }
+.bar-fill { display: block; border-radius: 0.375rem 0.375rem 0 0; background: var(--green); overflow: hidden; transform-origin: bottom; }
+.bar-fill > span { display: block; background: var(--blue); }
+[data-metric=risk] .bar-fill { background: var(--tone); }
+[data-metric=cost] .bar-fill { background: var(--blue); }
+[data-metric=retries] .bar-fill { background: var(--amber); }
+.key { gap: 0.875rem; color: var(--secondary); }
+.input-key::before, .output-key::before {
+  content: ""; display: inline-block; background: var(--green); border-radius: 0.125rem;
+  width: 0.625rem; height: 0.625rem; margin-right: 0.375rem;
+}
+.output-key::before { background: var(--blue); }
+@media (prefers-reduced-motion: no-preference) {
+  .bar-fill { animation: bar-in 400ms var(--ease); }
+  .track div { animation: underline 420ms var(--ease); }
+  @keyframes bar-in { from { transform: scaleY(0); } }
+}
+@media (max-width: 62rem) {
+  #charts { grid-template-columns: minmax(0, 1fr); }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary > div:nth-child(3) { padding-left: 0; border: none; }
+}
+@media (max-width: 34rem) {
+  #charts, .summary, .breakdown { gap: 1rem; }
+  .summary > div + div:not(:nth-child(3)) { padding-left: 0.75rem; }
+  .breakdown { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .breakdown dd { font-size: 0.9375rem; }
+  .chart-card .data-scope { width: 100%; }
+  .chart-card .data-scope button { flex: auto; padding-inline: 0.375rem; font-size: 0.8125rem; }
+}

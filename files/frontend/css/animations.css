@@ -1,0 +1,97 @@
+button, a, .input-box, .stage button, select {
+  transition: color 160ms, background-color 160ms, border-color 160ms,
+    box-shadow 220ms var(--ease), transform 180ms var(--ease);
+}
+.examples .icon, .timeline-toggle .icon, #events summary .icon {
+  transition: transform 180ms var(--ease), color 160ms;
+}
+.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, #fff5 48%, transparent 66%);
+  transform: translateX(-110%);
+}
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background-color: var(--green);
+    box-shadow: inset 0 1px 1px #ffffff85, 0 0.5rem 1.75rem -0.375rem #2ff59870;
+    transform: translateY(-1px);
+  }
+  .primary:hover::after { animation: glint 600ms var(--ease); }
+  .outline:hover:not(:disabled), .examples button:hover, .stage button:hover,
+  .switch button:hover, #close:hover, select:hover, td button:hover {
+    color: var(--text); background-color: #26384e; border-color: var(--green);
+  }
+  .examples button:hover, [data-view=map] .stage button:hover {
+    box-shadow: var(--inset), 0 0 0 1px #69edb840, 0 0.6rem 1.8rem -0.625rem #020912cc;
+  }
+  .examples button:hover { transform: translateY(-2px); }
+  .examples button:hover .icon { transform: translate(1px, -1px); color: var(--green); }
+  .subtle:hover, #health:hover, nav a:hover, .views button:hover:not(:disabled),
+  #events summary:hover, .timeline-toggle:hover { color: var(--green); }
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+[data-state=active] .indicator .icon { animation: rotate 1.2s linear infinite; }
+#wires .particle { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-phase=idle] .question-line { animation: rise 360ms var(--ease); }
+  [data-phase=idle] .input-box { animation: rise 410ms 50ms var(--ease) backwards; }
+  [data-phase=idle] .examples { animation: rise 420ms 100ms var(--ease) backwards; }
+  [data-phase=idle] #pipeline { animation: rise 440ms 150ms var(--ease) backwards; }
+  #workspace[data-phase=idle]::before { animation: wave-in 1200ms var(--ease); }
+  nav a[aria-current]::after { animation: underline 230ms var(--ease); }
+  #events li, #answer, dialog[open], #notice, #saved, .retry .icon {
+    animation: rise 240ms var(--ease);
+  }
+  [data-state=done] .indicator .icon { animation: check 280ms var(--ease); }
+  #wires .particle {
+    display: block;
+    stroke: var(--blue);
+    stroke-width: 5;
+    filter: drop-shadow(0 0 4px currentColor);
+    stroke-dasharray: 0.01 1;
+    animation: progress 780ms var(--ease) both;
+  }
+  #wires .preview-pulse, #wires .finish-pulse { stroke: var(--green); }
+  #wires .flow-pulse { animation: progress 1.45s ease-in-out infinite; }
+  #wires .retry-pulse { stroke: var(--amber); animation-duration: 2.25s; }
+  [data-state=active] .indicator { animation: active-ring 2s infinite; }
+  #analytics, .answer-table { animation: rise 240ms var(--ease); }
+  [data-phase=running] #wires .return { animation: retry 680ms ease-out; }
+}
+@keyframes glint { to { transform: translateX(110%); } }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wave-in { from { opacity: 0; transform: translateY(12px) scaleY(0.85); } }
+@keyframes underline { from { transform: scaleX(0.15); opacity: 0; } }
+@keyframes check {
+  from { opacity: 0; transform: scale(0.6); }
+  65% { transform: scale(1.15); }
+  to { transform: scale(1); }
+}
+@keyframes progress {
+  from { stroke-dashoffset: 0; opacity: 0; }
+  12%, 72% { opacity: 1; }
+  to { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes active-ring {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  55% { box-shadow: 0 0 0 5px #5cd4ff20; }
+}
+@keyframes retry { from { stroke-dashoffset: 44; } }
+@keyframes rotate { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .examples button:hover, .examples button:hover .icon, .primary:hover:not(:disabled),
+  button:active:not(:disabled) { transform: none; }
+}
+@media (forced-colors: active) {
+  .accent { background: none; color: CanvasText; }
+  .primary, .stage button, .switch button[aria-pressed=true] { border: 1px solid ButtonText; }
+  #wires { stroke: CanvasText; }
+}
