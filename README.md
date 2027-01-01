@@ -3,6 +3,24 @@
 A multi-agent AI research and knowledge assistant built on LangGraph, FastAPI, Celery, Qdrant, PostgreSQL and Docker. The browser exposes the agent workflow, document retrieval, source citations and saved results for a reproducible portfolio demonstration.
 
 ---
+1. Submit a question
+The workspace shows API online and previews the six stages that will handle the request. For this run, the question was “In three short bullets, explain how a task queue helps a web application handle slow jobs.” Knowledge-base retrieval was turned off.
+<img width="1440" height="1000" alt="image" src="https://github.com/user-attachments/assets/badd7723-5d3f-40df-806c-f3fb60abf8b7" />
+2. Watch the agents work
+The Planner has finished, and the Researcher is gathering notes. The activity panel already shows the Planner’s first attempt while the remaining stages are waiting.
+<img width="1440" height="1000" alt="image" src="https://github.com/user-attachments/assets/a2499ddb-6e85-4264-81a0-10ac64f5e9b0" />
+3. Read the answer
+All six stages finished. The Executor returned three bullets covering background workers, asynchronous completion and retries. The live run panel recorded 14.36 seconds, 3,654 tokens and an estimated cost of $0.00247626.
+<img width="1440" height="1000" alt="image" src="https://github.com/user-attachments/assets/8dd65e64-587c-4424-b4d1-441a175c6005" />
+4. Find the run in history
+The same task-queue question appears in the first row of Saved runs, marked Successful. The 14 successful runs in the summary include earlier activity on this local instance.
+
+<img width="1440" height="1000" alt="image" src="https://github.com/user-attachments/assets/9c2d8808-082d-4b8e-8be0-85ae3d40479c" />
+5. Compare recent runs
+Analytics summarizes the ten most recent saved runs. All ten finished successfully, with a mean time of 15.82 seconds. The newest bar is selected and shows 3,654 tokens, matching the live result above.
+<img width="1440" height="1000" alt="image" src="https://github.com/user-attachments/assets/9f25f3ae-015e-480d-837a-0a022d9d033e" />
+
+
 
 ## Architecture
 
